@@ -13,7 +13,7 @@ class ImageUploadPage extends StatefulWidget {
 
 class _ImageUploadPageState extends State<ImageUploadPage> {
   // Replace these values with your Cloudinary details.
-  static const cloudName = 'YOUR_CLOUD_NAME';
+  static const cloudName = 'femtorpe';
   static const uploadPreset = 'student_image_upload';
 
   final ImagePicker picker = ImagePicker();
