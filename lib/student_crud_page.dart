@@ -29,46 +29,20 @@ class _StudentCrudPageState extends State<StudentCrudPage> {
     _initFirebase();
   }
 
-  Future<void> _initFirebase() async {
-    setState(() {
-      authLoading = true;
+  void _initFirebase() {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null && !user.isAnonymous) {
+      final collection = FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .collection('students');
+      students = collection;
+      studentStream = collection.snapshots();
+      authLoading = false;
       authError = null;
-    });
-
-    try {
-      if (FirebaseAuth.instance.currentUser == null) {
-        await FirebaseAuth.instance.signInAnonymously();
-      }
-
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid != null) {
-        final collection = FirebaseFirestore.instance
-            .collection('users')
-            .doc(uid)
-            .collection('students');
-        if (mounted) {
-          setState(() {
-            students = collection;
-            studentStream = collection.snapshots();
-            authLoading = false;
-            authError = null;
-          });
-        }
-      } else {
-        if (mounted) {
-          setState(() {
-            authLoading = false;
-            authError = 'Firebase User not authenticated.';
-          });
-        }
-      }
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          authLoading = false;
-          authError = error.toString();
-        });
-      }
+    } else {
+      authLoading = false;
+      authError = 'Please sign in with your email and password account.';
     }
   }
 
@@ -258,20 +232,24 @@ class _StudentCrudPageState extends State<StudentCrudPage> {
                             ),
                             const SizedBox(height: 12),
                             const Text(
-                              'Firebase Setup Required',
+                              'Authentication Required',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                             const SizedBox(height: 8),
-                            const Text(
-                              'Anonymous Authentication or Firestore Database has not been enabled in your Firebase Console yet.',
+                            Text(
+                              authError!,
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 16),
                             ElevatedButton.icon(
-                              onPressed: _initFirebase,
+                              onPressed: () {
+                                setState(() {
+                                  _initFirebase();
+                                });
+                              },
                               icon: const Icon(Icons.refresh),
                               label: const Text('Retry Connection'),
                             ),
